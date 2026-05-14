@@ -1,0 +1,86 @@
+app:
+  name: "financial-up-analyzer"
+  version: "1.0.0"
+  environment: "development"
+
+database:
+  type: "sqlite"
+  path: "./data/analyzer.db"
+  max_open_conns: 25
+  max_idle_conns: 5
+
+extractor:
+  audio:
+    enabled: true
+    asr_provider: "local"  # local, openai, baidu
+    model_path: "./models/whisper"
+  video:
+    enabled: true
+    frame_sample_rate: 1  # 每秒抽帧数
+    ocr_provider: "paddle"  # paddle, tesseract
+  text:
+    enabled: true
+  image:
+    enabled: true
+    ocr_provider: "paddle"
+
+analyzer:
+  sentiment:
+    enabled: true
+    provider: "builtin"  # builtin, openai
+  topic:
+    enabled: true
+    confidence_threshold: 0.6
+  prediction:
+    enabled: true
+    time_horizons:
+      - "短期"  # < 1个月
+      - "中期"  # 1-12个月
+      - "长期"  # > 12个月
+
+domain:
+  energy:
+    enabled: true
+    keywords:
+      - "光伏"
+      - "风电"
+      - "储能"
+      - "核电"
+      - "火电"
+      - "水电"
+      - "电网"
+      - "新能源"
+      - "绿电"
+  tech:
+    enabled: true
+    keywords:
+      - "半导体"
+      - "芯片"
+      - "AI"
+      - "人工智能"
+      - "新能源汽车"
+      - "消费电子"
+  finance:
+    enabled: true
+    keywords:
+      - "股票"
+      - "债券"
+      - "基金"
+      - "汇率"
+      - "美联储"
+  realestate:
+    enabled: true
+    keywords:
+      - "房地产"
+      - "房价"
+      - "住宅"
+      - "商业地产"
+
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"
+
+storage:
+  batch_size: 100
+  flush_interval: 5s

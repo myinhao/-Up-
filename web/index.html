@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财经UP主分析 - 实时监控</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #e17055;
+            --accent-light: #fab1a0;
+            --background: #faf9f7;
+            --surface: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --energy: #00b894;
+            --tech: #0984e3;
+            --finance: #fdcb6e;
+            --realestate: #6c5ce7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Noto Serif SC', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #636e72 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+        }
+
+        header h1 { font-family: 'Noto Serif SC', serif; font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .subtitle { opacity: 0.9; font-size: 1.1rem; }
+        .timestamp {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'Inter', sans-serif;
+        }
+        .stat-label { font-size: 1rem; color: var(--text-light); margin-top: 0.5rem; }
+
+        .platform-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .platform-name {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .platform-badge {
+            padding: 0.25rem 1rem;
+            background: var(--accent);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .video-card {
+            background: var(--background);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .video-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .video-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.75rem; line-height: 1.4; }
+        .video-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        .video-link {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        .video-link:hover { background: var(--accent); }
+
+        .predictions-section { margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border); }
+        .predictions-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .prediction-item {
+            background: var(--background);
+            padding: 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+        .prediction-domain {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .prediction-domain.能源 { background: var(--energy); color: white; }
+        .prediction-domain.科技 { background: var(--tech); color: white; }
+        .prediction-domain.金融 { background: var(--finance); color: #2d3436; }
+        .prediction-domain.房地产 { background: var(--realestate); color: white; }
+        .prediction-text { font-size: 1rem; line-height: 1.8; margin: 0.5rem 0; }
+        .prediction-direction {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .prediction-direction.多 { background: var(--energy); color: white; }
+        .prediction-direction.空 { background: #d63031; color: white; }
+        .prediction-direction.中性 { background: #636e72; color: white; }
+
+        footer { text-align: center; padding: 3rem 0; color: var(--text-light); font-size: 0.9rem; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📊 财经UP主分析系统</h1>
+            <p class="subtitle">实时追踪财经UP主预测，分析市场趋势</p>
+            <div class="timestamp">
+                <span>🕒 最后更新: 2026-05-14 00:00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number">9</div>
+                <div class="stat-label">总视频数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div class="stat-label">分析预测</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">监测平台</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div class="stat-label">看多预测</div>
+            </div>
+        </div>
+
+        <section class="platform-section fade-in">
+            <div class="platform-header">
+                <div class="platform-name">
+                    🏛️ 财经马道仙
+                    <span class="platform-badge">B站</span>
+                </div>
+            </div>
+
+            <div class="videos-grid">
+                <div class="video-card">
+                    <div class="video-title">【财经分析】光伏行业深度解读</div>
+                    <div class="video-meta">
+                        <span>👁️ 125,432</span>
+                        <span>❤️ 8,234</span>
+                        <span>📅 2天前</span>
+                    </div>
+                    <a href="https://www.bilibili.com/video/BV1xx411c7XZ" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">【投资机会】风电储能产业链分析</div>
+                    <div class="video-meta">
+                        <span>👁️ 98,765</span>
+                        <span>❤️ 6,543</span>
+                        <span>📅 5天前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">【市场展望】A股未来走势预测</div>
+                    <div class="video-meta">
+                        <span>👁️ 156,789</span>
+                        <span>❤️ 9,876</span>
+                        <span>📅 1周前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+            </div>
+
+            <div class="predictions-section">
+                <h3 class="predictions-title">📈 预测分析</h3>
+
+                <div class="prediction-item">
+                    <span class="prediction-domain 能源">能源</span>
+                    <p class="prediction-text">预计光伏行业未来会迎来大发展，隆基绿能和通威股份业绩有望持续增长。同时，风电和储能也有很好的投资机会。</p>
+                    <span class="prediction-direction 多">📈 多</span>
+                    <span style="margin-left: 1rem; color: var(--text-light);">置信度: 85%</span>
+                </div>
+
+                <div class="prediction-item">
+                    <span class="prediction-domain 能源">能源</span>
+                    <p class="prediction-text">风电储能是未来能源转型的重要方向，政策支持力度大，看好相关产业链公司。</p>
+                    <span class="prediction-direction 多">📈 多</span>
+                    <span style="margin-left: 1rem; color: var(--text-light);">置信度: 78%</span>
+                </div>
+
+                <div class="prediction-item">
+                    <span class="prediction-domain 金融">金融</span>
+                    <p class="prediction-text">股市整体看好，建议关注券商板块，预计A股会上涨。</p>
+                    <span class="prediction-direction 多">📈 多</span>
+                    <span style="margin-left: 1rem; color: var(--text-light);">置信度: 75%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="platform-section fade-in">
+            <div class="platform-header">
+                <div class="platform-name">
+                    🏛️ 巫师财经
+                    <span class="platform-badge">B站</span>
+                </div>
+            </div>
+
+            <div class="videos-grid">
+                <div class="video-card">
+                    <div class="video-title">【科技投资】半导体行业深度分析</div>
+                    <div class="video-meta">
+                        <span>👁️ 203,456</span>
+                        <span>❤️ 15,678</span>
+                        <span>📅 3天前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">【AI赛道】人工智能产业链机会</div>
+                    <div class="video-meta">
+                        <span>👁️ 287,654</span>
+                        <span>❤️ 23,456</span>
+                        <span>📅 1周前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">【行业研究】新能源汽车发展趋势</div>
+                    <div class="video-meta">
+                        <span>👁️ 176,543</span>
+                        <span>❤️ 12,345</span>
+                        <span>📅 2周前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+            </div>
+
+            <div class="predictions-section">
+                <h3 class="predictions-title">📈 预测分析</h3>
+
+                <div class="prediction-item">
+                    <span class="prediction-domain 科技">科技</span>
+                    <p class="prediction-text">AI和半导体行业也值得关注，中芯国际和英伟达可能会有不错的表现。</p>
+                    <span class="prediction-direction 多">📈 多</span>
+                    <span style="margin-left: 1rem; color: var(--text-light);">置信度: 82%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="platform-section fade-in">
+            <div class="platform-header">
+                <div class="platform-name">
+                    🏛️ 某些财经频道
+                    <span class="platform-badge">YouTube</span>
+                </div>
+            </div>
+
+            <div class="videos-grid">
+                <div class="video-card">
+                    <div class="video-title">China's Economic Outlook 2026</div>
+                    <div class="video-meta">
+                        <span>👁️ 87,654</span>
+                        <span>❤️ 4,321</span>
+                        <span>📅 4天前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">Global Market Analysis Report</div>
+                    <div class="video-meta">
+                        <span>👁️ 65,432</span>
+                        <span>❤️ 3,210</span>
+                        <span>📅 1周前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+                <div class="video-card">
+                    <div class="video-title">Tech Sector Investment Strategy</div>
+                    <div class="video-meta">
+                        <span>👁️ 109,876</span>
+                        <span>❤️ 6,789</span>
+                        <span>📅 10天前</span>
+                    </div>
+                    <a href="#" class="video-link" target="_blank">查看视频</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>财经UP主分析系统 | 全自动数据采集与分析</p>
+        </div>
+    </footer>
+</body>
+</html>
